@@ -60,7 +60,7 @@
     "installRtk": {
       "type": "boolean",
       "default": true,
-      "description": "Install RTK (github.com/rtk-ai/rtk), the token-optimizing CLI proxy for Claude Code. Only the binary is installed — the PreToolUse hook that invokes it lives in the bind-mounted ~/.claude/settings.json, which this Feature never touches. Without the binary present, that hook exits 127 on every Bash call, which is why this defaults to on."
+      "description": "Install RTK (github.com/rtk-ai/rtk), the token-optimizing CLI proxy for Claude Code. Only the binary is installed — the PreToolUse hook that invokes it is declared in a repository's own .claude/settings.json, by each repository that enables it; this Feature never writes it. Without the binary present, that hook exits 127 on every Bash call, which is why this defaults to on."
     },
     "rtkVersion": {
       "type": "string",
