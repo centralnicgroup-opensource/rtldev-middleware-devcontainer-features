@@ -13,7 +13,7 @@ commitizen, pnpm, the `gh` credential helper (and a persisted `gh` login), persi
 installation and the on-attach toolchain banner.
 
 - **Language:** shell (bash for build-time, zsh for the lifecycle hooks) plus JSON metadata
-- **Published coordinate:** `ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:2`
+- **Published coordinate:** `ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:3`
 - **Default branch:** `main`
 
 There is **no application code here.** Every change is to shell, container metadata, or

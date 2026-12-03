@@ -83,7 +83,7 @@
     // Chicken-and-egg on a brand-new repository: until the first publish there is
     // nothing to pull at this coordinate, so run the "Publish features (manual)" workflow
     // once — or use `pnpm devbase:local` — before building this container.
-    "ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:2": {}
+    "ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:3": {}
   },
 
   "customizations": {

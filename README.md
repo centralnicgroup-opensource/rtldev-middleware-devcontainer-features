@@ -18,7 +18,7 @@ Add one entry to your repository's `.devcontainer/devcontainer.json`:
 ```jsonc
 "features": {
   "ghcr.io/devcontainers/features/node:2": { "version": "lts" },
-  "ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:2": {}
+  "ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:3": {}
 }
 ```
 
@@ -251,7 +251,7 @@ All optional; the defaults are what php-sdk and mcp-dis want.
 A stack elaborate enough to own its own setup turns the generic part off:
 
 ```jsonc
-"ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:2": {
+"ghcr.io/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/devbase:3": {
   "installProjectDependencies": false,
   "timezone": "Europe/London"
 }
