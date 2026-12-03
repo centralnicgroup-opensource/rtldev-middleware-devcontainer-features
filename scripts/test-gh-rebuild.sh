@@ -96,7 +96,7 @@ volume_of() {
 # --- the scratch workspace ---------------------------------------------------------------
 # A real git repository, so the credential helper is configured as it would be in a
 # consumer. The Feature is copied under .devcontainer/ because the CLI refuses a local
-# Feature path that resolves outside it. The three options switched off only keep the build
+# Feature path that resolves outside it. The two options switched off only keep the build
 # short; ghCredentialHelper stays on, which is what arms the attach warning.
 git init -q "${WS}"
 mkdir -p "${WS}/.devcontainer"
@@ -106,7 +106,6 @@ cat >"${WS}/.devcontainer/devcontainer.json" <<'JSON'
   "image": "mcr.microsoft.com/devcontainers/base:2-ubuntu-24.04",
   "features": {
     "./devbase": {
-      "installRtk": false,
       "globalPackages": "",
       "installProjectDependencies": false
     }

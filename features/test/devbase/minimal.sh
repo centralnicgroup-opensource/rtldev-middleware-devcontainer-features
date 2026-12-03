@@ -26,13 +26,6 @@ check "banner opt-out recorded" \
 check "project dependencies opt-out recorded" \
     grep -q 'DEVBASE_INSTALL_PROJECT_DEPENDENCIES="false"' /usr/local/share/devbase/config.env
 
-# RTK is the one option whose opt-out is worth asserting on the filesystem rather than on
-# the recorded config: a default-on network download that ignores its flag would otherwise
-# only show up as a slow build.
-check "rtk not installed" bash -c '! test -e /usr/local/bin/rtk'
-check "rtk opt-out recorded" \
-    grep -q 'DEVBASE_INSTALL_RTK="false"' /usr/local/share/devbase/config.env
-
 # The locale is deliberately not an option — containerEnv is static JSON with no option
 # substitution, so a flag could not switch it off and would only be a lie (the same trap
 # that keeps `mounts` unused). This scenario is where being unconditional is visible: every

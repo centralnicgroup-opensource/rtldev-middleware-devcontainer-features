@@ -10,7 +10,7 @@
 # That went from untidy to costly once devbase started declaring node, github-cli and
 # claude-code in `dependsOn` and the config stopped listing them. A four-day-old copy has no
 # such dependsOn, so nothing supplied them from either side and the container came up with
-# no node, npm, pnpm, gh or claude — while zsh and rtk, which the old copy does install,
+# no node, npm, pnpm, gh or claude — while zsh, which the old copy does install,
 # were present. It looked like a broken registry rather than a missing `cp`.
 #
 # The CLI resolves features before initializeCommand runs, so this cannot pre-empt a stale

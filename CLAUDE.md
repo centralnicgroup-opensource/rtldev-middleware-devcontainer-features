@@ -153,12 +153,9 @@ environment.
   puts 12.10.0 below 12.9.0. A `^12.0.0` disables it entirely, which it now reports instead
   of skipping in silence; the toolchain policy mandating the `>=` form is enforced from
   another repository (RSRMID-3008), so the two can drift with nothing else to show for it.
-- **RTK is here rather than in each repository's Dockerfile** (RSRMID-2933) because the
-  hook that calls it lives in the bind-mounted `~/.claude/settings.json` — shared with the
-  host — while the binary is not, so a container without it fires a hook that exits 127 on
-  every Bash call. Two invariants: **never run `rtk init -g`** (it would rewrite the
-  host-shared `~/.claude`), and **keep the download checksum-verified** against the
-  release's `checksums.txt`. Bumping `rtkVersion`'s default is a `feat(devbase)`.
+- **RTK was removed in 3.0.0** (RSRMID-3224). Its output filtering hid lines — grep
+  matches, most of a PR diff — without signalling it. Do not reintroduce an
+  output-filtering proxy.
 
 ## Coding Standards
 

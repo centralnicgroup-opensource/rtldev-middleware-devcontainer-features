@@ -247,8 +247,6 @@ All optional; the defaults are what php-sdk and mcp-dis want.
 | `envInfoBanner`              | `true`                                               | Prints the toolchain banner on attach; also installs `devbase-env-info`.                                                                                                                                                                                              |
 | `installProjectDependencies` | `true`                                               | Installs from `composer.json` / `package.json` and seeds `.env` from `.env.example`.                                                                                                                                                                                  |
 | `autoloadEnvScript`          | `true`                                               | Sources a workspace `env.sh` from `~/.zshenv` so new terminals inherit it.                                                                                                                                                                                            |
-| `installRtk`                 | `true`                                               | Installs RTK, the token-optimizing CLI proxy for Claude Code. Binary only — the hook stays in the mounted `~/.claude`.                                                                                                                                                |
-| `rtkVersion`                 | `0.45.0`                                             | RTK release to install, without the leading `v`. Checksum-verified against the release's `checksums.txt`.                                                                                                                                                             |
 
 A stack elaborate enough to own its own setup turns the generic part off:
 
@@ -269,78 +267,6 @@ Two things worth knowing about consuming it:
   _before_ the ones in your `devcontainer.json`, so your own hooks can rely on pnpm,
   the global packages and your dependencies already being installed. Put
   repository-specific setup there — never fork the Feature's scripts.
-
-### RTK
-
-[RTK](https://github.com/rtk-ai/rtk) is a token-optimizing CLI proxy for Claude Code: a
-`PreToolUse` hook rewrites shell commands and filters their output, cutting a large share
-of the tokens tool results otherwise consume.
-
-It is installed here, rather than in each repository's `Dockerfile`, because of an
-asymmetry (RSRMID-2933). The hook lives in `~/.claude/settings.json`, which every frame
-bind-mounts from the host — so the _configuration_ is shared between host and container
-while the _binary_ is not. A container without `rtk` fires a hook that exits `127` on
-every Bash call: no savings, plus an error each time. Installing it centrally means the
-binary follows the hook into every repository instead of being re-pasted into each one.
-
-#### Binary here, hook in the repository
-
-RTK needs two halves, and they are centralised in different places:
-
-| Half                                | Lives in                                                     | Why there                                                                          |
-| ----------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| the `rtk` binary                    | this Feature                                                 | it must exist inside the container, which is what the Feature builds               |
-| the `PreToolUse` hook that calls it | the consuming repository's committed `.claude/settings.json` | it is configuration: reviewable, versioned, and identical for everyone on the team |
-
-The hook is **not** written by this Feature, and that is deliberate. The only per-user
-settings file in the container is `~/.claude/settings.json`, which every frame bind-mounts
-from the host — writing it would edit the developer's own workstation configuration from
-inside a container, and `rtk init -g` is never run for the same reason.
-
-Leaving the hook to each developer's personal `~/.claude` was the other option, and it is
-what the original arrangement did. It means RTK is active for whoever configured it by hand
-and inert for everyone else, which is the team-wide-versus-personal problem restated rather
-than solved. So the hook belongs in the repository, and
-[rtldev-middleware-template](https://github.com/centralnicgroup-opensource/rtldev-middleware-template)
-ships it in `.claude/settings.json`:
-
-```json
-{
-  "type": "command",
-  "command": "command -v rtk >/dev/null 2>&1 && exec rtk hook claude || exit 0",
-  "statusMessage": "Optimizing command output (RTK)"
-}
-```
-
-**The guard is the load-bearing part.** That one committed file is read on the host, in CI
-and inside the container, but only the container is guaranteed to have `rtk`. Unguarded, it
-would exit `127` on every Bash call made outside the container — the same defect as a
-container with the hook but no binary, pointing the other way. Guarded, it activates
-precisely where the Feature has installed the binary and is a silent no-op everywhere else.
-
-> **Remove the personal copy.** If you already have `rtk hook claude` in your own
-> `~/.claude/settings.json`, delete it once a repository carries the hook. Hooks from user
-> and project settings both fire, and this one returns an `updatedInput` that rewrites the
-> command — two hooks rewriting the same tool call is not a defined outcome.
-
-#### Other deliberate choices
-
-- **Only the binary.** `rtk init -g` is never run — it would rewrite the bind-mounted
-  `~/.claude/settings.json`, which is shared with the host.
-- **Pinned and checksum-verified.** The version is an option, and the download is checked
-  against the release's own `checksums.txt`, so a curl-fetched third-party binary is not
-  an unverified supply-chain surface.
-- **Fails the build rather than warning.** RTK is opted into; continuing without it leaves
-  a hook erroring on every Bash call, which is harder to diagnose than a build that stops
-  and says why. Use `"installRtk": false` to opt out — per repository, or per developer via
-  a local config.
-
-Upstream publishes a `musl` build for `x86_64` but only a `gnu` build for `aarch64`, so
-the two architectures do not share a naming pattern; `install.sh` maps `uname -m` to the
-right asset and skips with a warning on an architecture with no published build.
-
-The banner shows the installed version, which is where "hook configured but binary
-missing" becomes visible.
 
 ## Configuring the attach banner
 
@@ -471,8 +397,8 @@ the reason this is the exception rather than the default. That config's
 `initializeCommand` now runs the check for you and **fails the build** on a stale copy,
 because the failure is otherwise unrecognisable as one: a copy predating `dependsOn`,
 in a config that has stopped listing what `dependsOn` supplies, yields a container with
-no `node`, `npm`, `pnpm`, `gh` or `claude` — while `zsh` and `rtk` are present, because
-the old copy installs those itself. It reads as a broken registry rather than a missing
+no `node`, `npm`, `pnpm`, `gh` or `claude` — while `zsh` is present, because
+the old copy installs it itself. It reads as a broken registry rather than a missing
 `cp`.
 
 The copy is not laziness — the devcontainer CLI leaves no better option, and all three
@@ -614,12 +540,9 @@ rebuild — the upgrade is deliberate, in two steps:
    and re-resolving — see [Keeping consumers up to date](#keeping-consumers-up-to-date)
    for the commands.
 
-**What you do _not_ lose.** `gh`, `node` at `lts`, `pnpm` and the RTK binary are all
-unchanged, as is the `anthropic.claude-code` VS Code extension — which is now the only
-Claude Code in the container. RTK in particular still
-matters: its `PreToolUse` hook lives in the bind-mounted, host-shared
-`~/.claude/settings.json` and fires under the extension's runtime exactly as it did under
-the CLI's, so a container without the binary still exits 127 on every Bash call.
+**What you do _not_ lose.** `gh`, `node` at `lts` and `pnpm` are all unchanged, as is the
+`anthropic.claude-code` VS Code extension — which is now the only Claude Code in the
+container.
 
 **If you actually want the CLI in a container**, list the feature yourself:
 
@@ -632,6 +555,26 @@ the CLI's, so a container without the binary still exits 127 on every Bash call.
 
 That is a deliberate, per-repository choice rather than something every image carries. Note
 it brings the ownership problem above back with it.
+
+## Migrating to 3.0.0
+
+**What changed:** RTK is removed. The `installRtk` and `rtkVersion` options are gone and
+the `rtk` binary is no longer installed. (RSRMID-3224)
+
+**Why:** RTK's output filtering hid lines — `grep` matches, most of a PR diff — without
+signalling that anything was missing, so a tool result that looked complete was not.
+
+**What you have to do.** Because consumers pin `devbase:2`, `3.0.0` reaches nobody on a
+rebuild — the upgrade is deliberate:
+
+1. Change the reference in `.devcontainer/devcontainer.json` from `devbase:2` to
+   `devbase:3`, and re-resolve `devcontainer-lock.json` if you commit one — see
+   [Keeping consumers up to date](#keeping-consumers-up-to-date).
+2. Remove `installRtk` and `rtkVersion` from the Feature's options if you set them.
+3. Remove the `rtk hook claude` `PreToolUse` entry from the repository's committed
+   `.claude/settings.json` and from your own `~/.claude/settings.json`. The hook is
+   guarded, so a leftover is a silent no-op rather than an error, but it does nothing
+   useful without the binary.
 
 ## Keeping consumers up to date
 

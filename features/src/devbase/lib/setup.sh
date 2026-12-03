@@ -252,7 +252,7 @@ _devbase_pnpm_version() {
 # npm stays the installation route, deliberately. corepack is not the alternative — Node
 # stopped bundling it at v25, and our engines policy spans ^24.15.0 || ^26.0.0, so it is
 # absent from half of that range. The standalone installer is a pipe-to-shell with nothing
-# to verify it against, which the RTK download rule already rules out. npm is present
+# to verify it against, and this Feature does not run unverified downloads. npm is present
 # (the Node feature needs it), and it is the same route that feature used to put pnpm
 # there — so this replaces that global in place instead of shadowing it from a second
 # prefix and leaving PATH order to decide which one wins.
