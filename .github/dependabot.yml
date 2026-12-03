@@ -28,7 +28,7 @@ updates:
   # `devbase` itself, which that config consumes from the registry like any other
   # consumer — and keeps the committed devcontainer-lock.json up to date.
   #
-  # Both are pinned to a major tag (`docker-in-docker:2`, `devbase:2`). Dependabot does
+  # Both are pinned to a major tag (`docker-in-docker:2`, `devbase:3`). Dependabot does
   # not change a tag, so a new *major* stays a manual edit to devcontainer.json. It does
   # re-resolve the lock within the tag, which is what moves the digest here: this
   # repository commits devcontainer-lock.json (in .devcontainer/ and
