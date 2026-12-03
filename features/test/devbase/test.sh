@@ -63,24 +63,14 @@ check "the C library resolves a UTF-8 charmap" \
 check "an em-dash counts as one character" \
     bash -c '[ "$(printf "a—b" | wc -m)" -eq 3 ]'
 
-# --- RTK (default: installed) -------------------------------------------------
-# The binary has to be on PATH for the PreToolUse hook in the bind-mounted
-# ~/.claude/settings.json to work; without it that hook exits 127 on every Bash call.
-check "rtk installed" test -x /usr/local/bin/rtk
-check "rtk runs" rtk --version
-# Asserted against the recorded value rather than a literal. The pinned version used to
-# be repeated here twice on top of the manifest and install.sh, so a bump meant four
-# edits and only one of them changed what shipped. scripts/validate-features.sh now keeps
-# the manifest and install.sh in step; what matters here is that the binary on PATH is
-# the version the Feature was actually configured to install.
-check "rtk version recorded" bash -c '
-    . /usr/local/share/devbase/config.env
-    [ -n "${DEVBASE_RTK_VERSION}" ]'
-check "rtk reports the version the Feature recorded" bash -c '
-    . /usr/local/share/devbase/config.env
-    rtk --version | grep -qF "${DEVBASE_RTK_VERSION}"'
-# rtk init -g must never have run: it would rewrite the bind-mounted ~/.claude, which is
-# shared with the host and already carries the hook.
+# --- RTK is gone (removed in 3.0.0, RSRMID-3224) ------------------------------
+# A removal needs an absence test, or nothing distinguishes it from a binary that quietly
+# came back through another feature or a stale option default. Both the file and PATH are
+# checked, and config.env must carry no key for the removed options.
+check "rtk binary is absent" bash -c '! test -e /usr/local/bin/rtk'
+check "rtk is not on PATH" bash -c '! command -v rtk'
+check "config.env records no RTK option" bash -c '! grep -qi rtk /usr/local/share/devbase/config.env'
+# The Feature never writes to the bind-mounted ~/.claude, which is shared with the host.
 check "claude settings untouched" bash -c '! test -e "${HOME}/.claude/settings.json"'
 
 # --- the library is loadable and its helpers exist ----------------------------
@@ -280,8 +270,8 @@ check "devbase installs no Claude CLI of its own" bash -lc '! command -v claude'
 # option value: nothing proved a single package ever reached the container. That is the
 # shape both defects this suite has shipped had — a green check for a step that did nothing.
 #
-# Asserted against the recorded list rather than a literal, for the same reason the RTK
-# version is: `globalPackages` is what a consumer changes, so the check has to follow the
+# Asserted against the recorded list rather than a literal, for the same reason as any
+# recorded option: `globalPackages` is what a consumer changes, so the check has to follow the
 # option instead of needing an edit alongside it. `pnpm ls -g` is queried state, not the
 # step's own log output.
 check "every recorded global package is installed globally" bash -c '

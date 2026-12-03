@@ -25,8 +25,6 @@ Shared devcontainer behaviour for RTLDEV middleware repositories: zsh with the t
 | envInfoBanner | Print the toolchain banner on every attach, configured by .devcontainer/env-info.conf in the workspace. Also installs `devbase-env-info` for running it by hand. | boolean | true |
 | installProjectDependencies | On first create, install dependencies for whatever manifests exist in the workspace: composer.json via composer, package.json via pnpm, and seed .env from .env.example. Set false for repositories whose setup is non-standard enough to own the whole step. | boolean | true |
 | autoloadEnvScript | When the workspace root has an env.sh, source it from ~/.zshenv so every new terminal inherits the workspace variables without a manual `source env.sh`. | boolean | true |
-| installRtk | Install RTK (github.com/rtk-ai/rtk), the token-optimizing CLI proxy for Claude Code. Only the binary is installed — the PreToolUse hook that invokes it lives in the bind-mounted ~/.claude/settings.json, which this Feature never touches. Without the binary present, that hook exits 127 on every Bash call, which is why this defaults to on. | boolean | true |
-| rtkVersion | RTK release to install, without the leading 'v'. Pinned rather than tracking latest, and the download is checksum-verified against the release's checksums.txt. | string | 0.45.0 |
 
 ## Customizations
 

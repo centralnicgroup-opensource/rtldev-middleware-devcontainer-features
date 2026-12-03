@@ -237,10 +237,6 @@ show_container() {
     tool_row "Git" git "$(field 3 "$(probe git --version)")"
     tool_row "GitHub CLI (gh)" gh "$(field 3 "$(probe gh --version)")"
     tool_row "Claude Code" claude "$(probe claude --version)"
-    # `rtk --version` prints "rtk <version>". Worth a row of its own: the PreToolUse hook
-    # that calls it comes from the bind-mounted ~/.claude, so "hook configured but binary
-    # missing" is a real state, and this row is where you see it.
-    tool_row "RTK" rtk "$(field 2 "$(probe rtk --version)")"
 }
 
 show_php_group() {

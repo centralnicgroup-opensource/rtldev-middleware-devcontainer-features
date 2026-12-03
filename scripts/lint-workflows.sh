@@ -65,9 +65,8 @@ resolve_actionlint() {
         return 1
     }
 
-    # Verified against the release's own checksums.txt, the same way the devbase Feature
-    # treats the rtk download: an unverified curl-to-shell binary is a supply-chain hole
-    # whether it runs in a container or on a laptop.
+    # Verified against the release's own checksums.txt: an unverified curl-fetched binary
+    # is a supply-chain hole whether it runs in a container or on a laptop.
     expected="$(awk -v a="${asset}" '$2 == a { print $1 }' "${tmp}/checksums.txt")"
     if [ -z "${expected}" ]; then
         echo "${asset} is not listed in the release checksums" >&2

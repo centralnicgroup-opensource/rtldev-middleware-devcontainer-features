@@ -29,7 +29,7 @@
   // shape: the one Docker creates is owned by root, and Claude Code then cannot write its
   // own config or session state in the container. Still needed after 2.0.0 dropped the
   // claude-code CLI from devbase's `dependsOn` — the VS Code extension writes to the same
-  // directory, and the RTK hook is read from the settings.json inside it. It has to stay
+  // directory, and the user's settings.json inside it is read by it. It has to stay
   // in step with the .claude mount below; dropping it while the mount remained is exactly
   // what the .ssh cleanup did.
   //

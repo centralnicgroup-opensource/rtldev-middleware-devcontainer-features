@@ -56,16 +56,6 @@
       "type": "boolean",
       "default": true,
       "description": "When the workspace root has an env.sh, source it from ~/.zshenv so every new terminal inherits the workspace variables without a manual `source env.sh`."
-    },
-    "installRtk": {
-      "type": "boolean",
-      "default": true,
-      "description": "Install RTK (github.com/rtk-ai/rtk), the token-optimizing CLI proxy for Claude Code. Only the binary is installed — the PreToolUse hook that invokes it lives in the bind-mounted ~/.claude/settings.json, which this Feature never touches. Without the binary present, that hook exits 127 on every Bash call, which is why this defaults to on."
-    },
-    "rtkVersion": {
-      "type": "string",
-      "default": "0.45.0",
-      "description": "RTK release to install, without the leading 'v'. Pinned rather than tracking latest, and the download is checksum-verified against the release's checksums.txt."
     }
   },
   "containerEnv": {
