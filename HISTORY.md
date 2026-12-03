@@ -1,3 +1,18 @@
+# [3.0.0](https://github.com/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/compare/v2.1.1...v3.0.0) (2026-12-03)
+
+
+### Features
+
+* **devbase:** remove RTK ([6555867](https://github.com/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/commit/6555867d97011b4c7426a9c3ddc123a227b09570))
+
+
+### BREAKING CHANGES
+
+* **devbase:** the installRtk and rtkVersion options are removed and the rtk
+binary is no longer installed in the container. Consumers must move from
+devbase:2 to devbase:3 and drop both options if they set them; see "Migrating to
+3.0.0" in the README.
+
 ## [2.1.1](https://github.com/centralnicgroup-opensource/rtldev-middleware-devcontainer-features/compare/v2.1.0...v2.1.1) (2026-10-28)
 
 
